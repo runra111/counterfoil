@@ -36,24 +36,24 @@ def main():
             f.write_bytes(base64.b64decode(data))
             frames.append((t, f))
 
-        def hold(seconds):
+        def hold(seconds, gap=50):
             end = time.monotonic() + seconds
             while time.monotonic() < end:
                 s = time.monotonic()
                 shoot()
-                page.wait_for_timeout(max(1, 50 - (time.monotonic() - s) * 1000))
+                page.wait_for_timeout(max(1, gap - (time.monotonic() - s) * 1000))
 
         def say(text, seconds=0.0):
             caps.append((time.monotonic() - t0, text))
             if seconds:
                 hold(seconds)
 
-        def until(js, limit):
+        def until(js, limit, gap=50):
             end = time.monotonic() + limit
             while not page.evaluate(js):
                 if time.monotonic() > end:
                     raise TimeoutError(js)
-                hold(0.25)
+                hold(0.25, gap)
 
         fault = lambda k: page.evaluate(f"document.querySelector('[data-fault={k}]').click(); scrollTo(0, 0)")
         pick = lambda i: page.evaluate(f"document.querySelector('[data-id={i}]').click()")
@@ -85,10 +85,10 @@ def main():
         page.click("#tools button:has-text('Recorded model')")
         hold(1.6)
         page.click("text=Run with Ollama")
-        until("document.querySelector('#source').textContent.includes('Live')", 20)
-        hold(9)
+        until("document.querySelector('#source').textContent.includes('Live')", 20, 250)
+        hold(9, 250)  # fewer frames here, the recorder and the model share one graphics card
         say("For each open line the model gets two tools, a word search and a sum search. Failures go back to it as feedback.")
-        until("document.querySelector('#source').textContent.includes('Live run with')", 90)
+        until("document.querySelector('#source').textContent.includes('Live run with')", 90, 250)
         hold(2.5)
 
         page.click("nav a:has-text('Stress test')")
