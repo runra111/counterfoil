@@ -31,7 +31,6 @@ Any static host works too, also under a sub-path. The page opens with sample mon
 | Recorded model (default) | Real replies of qwen3-vl 4B, saved from a run on a home PC and labelled as recorded. The planner, matchers, tools, verifier and log run live on top of them. |
 | No model | Rules and sums only, labelled as such. |
 | Ollama | Any local model. For a page that is not on localhost, set `OLLAMA_ORIGINS`. |
-| In this page | Qwen2.5 1.5B through WebGPU, about 1 GB on first use. |
 | Claude | Your own key, held in page memory only. |
 
 **Your files** takes a bank CSV, invoices, bills as pasted text, purchase orders, and a small JSON with fees and exchange rates. Files stay in the page.
@@ -53,7 +52,7 @@ Any static host works too, also under a sub-path. The page opens with sample mon
       |                      |
       +------ gateway -------+   deadline, shape check, 3 tries, breaker, reply journal
                  |
-   recorded | Ollama | in-page model | Claude
+   recorded | Ollama | Claude
 ```
 
 - **Planner** (`src/agents/planner.js`) picks the next step from the log alone. It asks the model once, in one batch, who may stand behind the lines that rules could not settle.
@@ -68,7 +67,7 @@ Any static host works too, also under a sub-path. The page opens with sample mon
 
 **Errors.** Each model call has a deadline and a JSON shape check. The second try repeats the question, the third explains what was wrong. After three failed questions in a row the crew stops asking and finishes without the model. A tool is tried twice, then the model is told that it failed.
 
-**Security.** File text enters a prompt only inside JSON strings, and no reply can book anything by itself, so a planted instruction can waste a question but not move money. The page inserts text only as text. Its content policy allows connections to its own address, localhost:11434, api.anthropic.com and the model download hosts, nothing else. Exported CSV cells that could start a formula are neutralised.
+**Security.** File text enters a prompt only inside JSON strings, and no reply can book anything by itself, so a planted instruction can waste a question but not move money. The page inserts text only as text. Its content policy allows connections to its own address, localhost:11434 and api.anthropic.com, nothing else. Exported CSV cells that could start a formula are neutralised.
 
 ## Evaluation
 
@@ -125,11 +124,11 @@ npm run test:browser   # Edge through Playwright for Python, 1440 and 390 px, un
 - Some of the model's lead over plain rules could be won with more hand-written rules, for example for contact names. One kind of line, a payment split by its memo, the crew never booked in the test; it asked instead.
 - The bank account must be in euros. CSV and text only, no PDF. At most four documents per payment, five for a card payout.
 - The Claude reader was tested against a stand-in for the network, not with a paid key.
-@@WEB@@
+- There is no model inside the page. A small one (Qwen2.5 1.5B through WebLLM) was tried and returned nonsense on the test PC, so it was left out.
 
 ## Credits
 
-qwen3-vl by the Qwen team (Apache-2.0), run with Ollama. WebLLM by MLC AI and the Anthropic SDK, both Apache-2.0, in `vendor/`. Sofia Sans, SIL Open Font License. Details in [docs/SOURCES.md](docs/SOURCES.md).
+qwen3-vl by the Qwen team (Apache-2.0), run with Ollama. Anthropic SDK, Apache-2.0, in `vendor/`. Sofia Sans, SIL Open Font License. Details in [docs/SOURCES.md](docs/SOURCES.md).
 
 ## AI use
 

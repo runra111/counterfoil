@@ -191,7 +191,6 @@ label.pickfile{justify-self:start;display:inline-block;position:relative;backgro
 label.pickfile:hover{border-color:var(--ink)}label.pickfile:focus-within{outline:2.5px solid var(--stamp);outline-offset:2px}
 .unseen{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
 textarea{width:100%;font:15px/1.4 "Sofia Semi",sans-serif;resize:vertical}
-progress{width:100%;accent-color:var(--ink)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
 .seal{font-variant-numeric:tabular-nums;overflow-wrap:anywhere;color:var(--soft)}
 

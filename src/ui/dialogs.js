@@ -1,7 +1,7 @@
 // Three dialogs: who reads the memos, which files, and the event log itself.
 
 import { h, $, put, download } from './dom.js';
-import { OllamaProvider, ClaudeProvider, BrowserProvider } from '../models/providers.js';
+import { OllamaProvider, ClaudeProvider } from '../models/providers.js';
 import { EventLog } from '../core/log.js';
 import { POLICY } from '../data/generate.js';
 
@@ -15,9 +15,7 @@ function openWith(title, ...body) {
 }
 
 let claude = null; // the provider with the key lives here until the page is closed
-let inPage = null;
 const loadSdk = () => import('../../vendor/anthropic.js');
-const loadWebLlm = () => import('../../vendor/web-llm.js');
 
 export function readerDialog({ app, onRun }) {
   const month = app.month;
@@ -27,7 +25,6 @@ export function readerDialog({ app, onRun }) {
   const models = h('datalist', { id: 'ollama-models' });
   const key = h('input', { type: 'password', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Anthropic API key', placeholder: claude ? 'Key is in memory' : 'API key' });
   const which = h('select', { 'aria-label': 'Claude model' }, [['claude-opus-5-6', 'Claude Opus 5.6'], ['claude-sonnet-5-6', 'Claude Sonnet 5.6'], ['claude-haiku-5-5', 'Claude Haiku 5.5']].map(([v, t]) => h('option', { value: v }, t)));
-  const bar = h('progress', { max: 1, value: 0, hidden: true, 'aria-label': 'Model download' });
 
   const ollama = async () => {
     const p = new OllamaProvider({ model: model.value.trim() });
@@ -46,20 +43,13 @@ export function readerDialog({ app, onRun }) {
     key.value = '';
     again({ kind: 'live', provider: p, name: p.name, width: 4 });
   };
-  const local = async () => {
-    bar.hidden = false;
-    say.textContent = 'Downloading the model from Hugging Face, about 1 GB the first time.';
-    inPage ??= new BrowserProvider({ load: loadWebLlm, onProgress: (x) => { bar.value = x.progress; say.textContent = x.text; } });
-    try { await inPage.ready(); again({ kind: 'live', provider: inPage, name: inPage.name }); } catch (e) { inPage = null; bar.hidden = true; say.textContent = `The model could not start: ${e.message}`; }
-  };
 
   openWith('Who reads the memos?',
-    h('p', {}, 'Rules and sums settle most lines. A language model only reads what is left, and whatever it proposes goes through the same verifier.'), say, bar,
+    h('p', {}, 'Rules and sums settle most lines. A language model only reads what is left, and whatever it proposes goes through the same verifier.'), say,
     h('ul', { class: 'choices' },
       app.seed ? h('li', {}, h('div', {}, h('h3', {}, 'Recorded replies'), h('p', {}, 'Real answers of qwen3-vl 4B, saved from a run on a home PC. The crew and the verifier run live on top of them.')), h('button', { type: 'button', onclick: () => again({ kind: 'recorded' }) }, 'Use recorded replies')) : null,
       h('li', {}, h('div', {}, h('h3', {}, 'No model'), h('p', {}, 'Rules and sums only. More questions will reach you.')), h('button', { type: 'button', onclick: () => again({ kind: 'none' }) }, 'Run without a model')),
       h('li', {}, h('div', {}, h('h3', {}, 'Ollama on this computer'), h('p', {}, 'Free and private. Nothing leaves your machine.'), model, models), h('button', { type: 'button', onclick: ollama }, 'Run with Ollama')),
-      h('li', {}, h('div', {}, h('h3', {}, 'A small model in this page'), h('p', {}, 'Qwen2.5 1.5B through WebGPU, about 1 GB on first use. Weak, so expect more questions.')), h('button', { type: 'button', onclick: local }, 'Download and run')),
       h('li', {}, h('div', {}, h('h3', {}, 'Claude with your key'), h('p', {}, 'The key stays in the memory of this page. It is not saved, and the page may only talk to api.anthropic.com with it. Bank text of the open cases is sent there.'), key, which), h('button', { type: 'button', onclick: cloud }, 'Run with Claude'))));
 }
 

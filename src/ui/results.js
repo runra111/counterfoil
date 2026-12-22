@@ -28,7 +28,6 @@ const pct = (a, n) => `${Math.round((100 * a) / n)}%`;
 export async function resultsPage(root) {
   const b = await get(`bench.${RECORDED_MODEL}.json`);
   const f = await get(`faults.${RECORDED_MODEL}.json`).catch(() => null);
-  const small = await get('bench.browser.json').catch(() => null);
   const c = b.methods.crew.total;
   const s = b.methods.solo.total;
   const months = b.seeds.length;
@@ -64,7 +63,6 @@ export async function resultsPage(root) {
     faultRows ? [h('h2', {}, 'With faults injected'),
       h('div', { class: 'scroll', tabindex: 0, role: 'region', 'aria-label': 'Fault results' }, h('table', { class: 'data wide' }, h('thead', {}, h('tr', {}, ['Fault', 'Injected', 'Booked right', 'Booked wrong', 'Outcome'].map((x) => h('th', { scope: 'col' }, x)))), h('tbody', {}, faultRows))),
       h('p', { class: 'intro' }, `${f.seeds.length} months with the real model behind each fault. A clean run books ${cleanRight} lines right on the same months.${solo.length ? ` With the planted memo, the single agent booked ${solo.reduce((t, r) => t + r.wrong, 0)} lines wrong, against ${solo.reduce((t, r) => t + r.cleanWrong, 0)} without it.` : ''}`)] : null,
-    small ? [h('h2', {}, 'With the small model in the page'), h('p', { class: 'intro' }, `${small.model} through WebGPU, ${small.seeds.length} month${small.seeds.length > 1 ? 's' : ''}: ${small.total.right} of ${small.total.lines} right, ${small.total.left} left to a person, ${small.total.wrong} wrong. Without a model the same month${small.seeds.length > 1 ? 's give' : ' gives'} ${small.noModel.right} right.`)] : null,
     h('h2', {}, 'What this does not show'),
     h('ul', { class: 'plain' }, ['All months are synthetic and come from one generator, written by the same author as the crew. Real statements will hold cases it does not know.', 'A proof shows that a match is exact, unique among the open documents and tied to the payer by text in the files. It cannot show that the files are true.', 'Part of the gap between the crew with and without a model could be closed by more hand-written rules, for example for contact names.', 'Zero wrong lines in this sample is not a promise of zero. A person should still read the ledger before it is filed.'].map((x) => h('li', {}, x))),
     h('p', { class: 'quiet' }, 'Reproduce with: node src/bench/run.mjs main 1-8, then node src/bench/run.mjs faults 1-3.'));

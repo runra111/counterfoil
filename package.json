@@ -15,7 +15,6 @@
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "^1.24.0",
-    "@mlc-ai/web-llm": "^0.2.89",
     "esbuild": "^0.28.2"
   }
 }

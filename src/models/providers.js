@@ -103,34 +103,3 @@ export class ClaudeProvider {
     }
   }
 }
-
-/** A small open model that runs in the page through WebGPU. */
-export class BrowserProvider {
-  constructor({ load, model = 'Qwen2.5-1.5B-Instruct-q4f16_1-MLC', onProgress = () => {} }) {
-    this.name = `In this browser: ${model.replace(/-q4.*$/, '')}`;
-    Object.assign(this, { load, model, onProgress });
-  }
-
-  async ready() {
-    if (!globalThis.navigator?.gpu) throw new ModelError('unreachable', 'this browser has no WebGPU');
-    if (!this.engine) {
-      const webllm = await this.load();
-      this.engine = await webllm.CreateMLCEngine(this.model, { initProgressCallback: (p) => this.onProgress(p) }, { context_window_size: 4096 });
-    }
-    return this.engine;
-  }
-
-  async complete(req, { signal, attempt }) {
-    const engine = await this.ready();
-    const stop = () => engine.interruptGenerate();
-    signal?.addEventListener('abort', stop, { once: true });
-    try {
-      const r = await engine.chat.completions.create({
-        messages: [{ role: 'system', content: req.system }, ...req.messages],
-        temperature: attempt === 1 ? 0 : 0.2, seed: attempt, max_tokens: req.maxTokens,
-        response_format: { type: 'json_object', schema: JSON.stringify(req.schema) },
-      });
-      return { text: r.choices[0].message.content, inTok: r.usage?.prompt_tokens, outTok: r.usage?.completion_tokens };
-    } finally { signal?.removeEventListener('abort', stop); }
-  }
-}

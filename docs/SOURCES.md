@@ -8,12 +8,11 @@ All data is synthetic. `src/data/generate.js` makes every company, person, invoi
 
 ## Libraries shipped in `vendor/`
 
-Both are loaded only when the user picks the reader that needs them. `tools/vendor.mjs` bundles them from npm.
+Loaded only when the user picks Claude as the reader. `tools/vendor.mjs` bundles it from npm.
 
 | Library | Version | Licence | Source | Used for |
 | --- | --- | --- | --- | --- |
 | @anthropic-ai/sdk | 1.24.0 | Apache-2.0, `vendor/anthropic.js.LICENSE.txt` | https://www.npmjs.com/package/@anthropic-ai/sdk | calling Claude with the user's own key |
-| @mlc-ai/web-llm | 0.2.89 | Apache-2.0, `vendor/web-llm.js.LICENSE.txt` | https://www.npmjs.com/package/@mlc-ai/web-llm | running a small model in the page through WebGPU |
 
 Development only: esbuild (MIT), Playwright for Python (Apache-2.0).
 
@@ -22,7 +21,6 @@ Development only: esbuild (MIT), Playwright for Python (Apache-2.0).
 | Model | Licence | Source | Used for |
 | --- | --- | --- | --- |
 | qwen3-vl:4b-instruct | Apache-2.0 | https://ollama.com/library/qwen3-vl | development, the bench, and the recorded replies in `data/recordings`, run locally with Ollama in December 2026 |
-| Qwen2.5-1.5B-Instruct, 4-bit MLC build | Apache-2.0 | https://huggingface.co/mlc-ai/Qwen2.5-1.5B-Instruct-q4f16_1-MLC | optional reader in the page, downloaded by the browser on request |
 | Claude Opus 5.6, Sonnet 5.6, Haiku 5.5 | commercial API | https://platform.claude.com | optional reader with the user's own key |
 
 ## Fonts

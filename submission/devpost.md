@@ -32,7 +32,7 @@ On screen each slip is cut along its own amount, one tooth per digit. Two halves
 
 All state lives in one append-only log sealed with SHA-256. The ledger is computed from the log, so a run can be replayed, stopped after any event and resumed. The crew learns payer names only from accepted proofs.
 
-The model is pluggable: Ollama on your own computer, a small model inside the page through WebGPU, or Claude with your own key kept in page memory. The public page has no server and no key, so by default it uses replies recorded from a real qwen3-vl 4B run, and says so. The crew, the tools and the verifier run live on top of them.
+The model is pluggable: Ollama on your own computer, or Claude with your own key kept in page memory. The public page has no server and no key, so by default it uses replies recorded from a real qwen3-vl 4B run, and says so. The crew, the tools and the verifier run live on top of them.
 
 It is plain JavaScript modules without a framework or a build step. The same files run in the browser, in the tests and in the bench.
 
@@ -69,13 +69,13 @@ Checking the model changed the result more than anything I did to its prompt. Th
 
 ## Built with
 
-JavaScript, ES modules, SVG, Node.js, Ollama, Qwen3-VL, WebLLM, WebGPU, Anthropic SDK, Playwright
+JavaScript, ES modules, SVG, Node.js, Ollama, Qwen3-VL, Anthropic SDK, Playwright
 
 ## Disclosures
 
 - All data is synthetic, made by `src/data/generate.js`. No real company, person or bank statement appears.
 - The default mode of the live page uses recorded replies of a real model run and is labelled as recorded. The mode without a model is labelled too.
-- Open-source and pre-trained parts: qwen3-vl 4B (Apache-2.0), Qwen2.5 1.5B (Apache-2.0), Ollama (MIT), WebLLM (Apache-2.0), Anthropic SDK (Apache-2.0), Sofia Sans (OFL). Listed with sources in `docs/SOURCES.md`.
+- Open-source and pre-trained parts: qwen3-vl 4B (Apache-2.0), Ollama (MIT), Anthropic SDK (Apache-2.0), Sofia Sans (OFL). Listed with sources in `docs/SOURCES.md`.
 - The code and texts were written with Claude Code (Anthropic) under the direction of the entrant.
 - The Claude reader was tested against a stand-in for the network, not with a paid key.
 - Everything was built in December 2026, inside the event period.

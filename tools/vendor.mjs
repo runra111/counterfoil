@@ -1,9 +1,9 @@
-// Builds the two optional libraries into single files, so the page needs no build step and no CDN.
+// Builds the optional Claude library into a single file, so the page needs no build step and no CDN.
 import { build } from 'esbuild';
 import { readFileSync, copyFileSync, writeFileSync } from 'node:fs';
 
 const out = [];
-for (const [pkg, file] of [['@anthropic-ai/sdk', 'anthropic.js'], ['@mlc-ai/web-llm', 'web-llm.js']]) {
+for (const [pkg, file] of [['@anthropic-ai/sdk', 'anthropic.js']]) {
   const dir = `node_modules/${pkg}`;
   const meta = JSON.parse(readFileSync(`${dir}/package.json`, 'utf8'));
   await build({ entryPoints: [pkg], bundle: true, minify: true, format: 'esm', platform: 'browser', target: 'es2022', outfile: `vendor/${file}`, external: ['node:*', 'url', 'fs', 'path', 'ws', 'perf_hooks'], legalComments: 'none', logLevel: 'error' });
