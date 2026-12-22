@@ -35,7 +35,7 @@ export class Side {
       solo ? null : h('button', { type: 'button', class: 'link', onclick: () => this.onPick(q.about) }, `Show ${s.docs[q.about]?.number ?? q.about}`),
       h('p', {}, q.text),
       live ? h('div', { class: 'answers' }, q.options.map((o, i) => h('button', { type: 'button', onclick: () => this.onAnswer(q.about, i) }, o.label)))
-        : h('p', { class: 'quiet' }, 'Move to the end of the log to answer.'));
+        : h('p', { class: 'quiet' }, 'You can answer at the end of the run.'));
   }
 
   detail(s, id, live) {

@@ -42,7 +42,7 @@ function onMove(n, event) {
   const s = n === app.log.events.length ? app.log.state : fold(app.log.events, n);
   app.view = s;
   board.show(s, event);
-  side.show(s, board.selected, { live: atEnd() && !app.busy });
+  side.show(s, board.selected, { live: atEnd() && !app.busy && Boolean(app.log.state.closed) });
   headline(s);
 }
 
@@ -59,7 +59,7 @@ function pick(id) {
   app.touched = true;
   side.note = null;
   board.pick(id);
-  side.show(app.view, id, { live: atEnd() && !app.busy });
+  side.show(app.view, id, { live: atEnd() && !app.busy && Boolean(app.log.state.closed) });
   if (!id) return;
   board.reveal(id);
   if (matchMedia('(max-width: 900px)').matches) $('#side').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' });
@@ -68,9 +68,9 @@ function pick(id) {
 function setSorted(on) {
   board.sorted = on;
   board.show(app.view, board.event);
-  const b = $('#sortbtn');
-  if (b) { b.textContent = on ? 'Show file order' : 'Line up matches'; }
+  sortLabel();
 }
+const sortLabel = () => { const b = $('#sortbtn'); if (b) b.textContent = board.sorted ? 'Show file order' : 'Line up matches'; };
 
 async function onAnswer(about, index) {
   const got = answer(app.log, about, index);
@@ -126,6 +126,7 @@ export async function start({ month, seed, reader }) {
     sourceLine(`Live: ${reader.provider.name}.`);
   }
   toolbar();
+  sortLabel();
   fitSide();
   if (replay) {
     await run(log, { gateway });
@@ -151,7 +152,10 @@ async function follow(log, gateway, ctl) {
   });
   const refresh = async () => { scrub.load(log.events, book); scrub.go(log.events.length); await new Promise((r) => { setTimeout(r, 16); }); };
   toolbar();
-  const status = (p) => { const r = $('#reading'); if (r) r.textContent = p.role === 'planner' ? `Live: ${app.reader.provider.name} is reading ${p.lines.length} leftover lines.` : `Live: ${app.reader.provider.name} is on ${p.line}, step ${p.step}.`; };
+  const status = (p) => {
+    if (!app.touched && p.line && p.line !== board.selected) { board.selected = p.line; scrub.go(scrub.at); } // the panel follows the model
+    const r = $('#reading'); if (r) r.textContent = p.role === 'planner' ? `Live: ${app.reader.provider.name} is reading ${p.lines.length} leftover lines.` : `Live: ${app.reader.provider.name} is on ${p.line}, step ${p.step}.`;
+  };
   try {
     await run(log, { gateway, width: app.reader.width ?? 1, signal: ctl.signal, pause: refresh, progress: status });
     const st = gateway.stats;
@@ -162,6 +166,7 @@ async function follow(log, gateway, ctl) {
   } finally {
     off();
     app.busy = null;
+    if (!app.touched) board.selected = null;
     save();
     await refresh();
     issues(book);

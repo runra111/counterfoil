@@ -55,6 +55,7 @@ def main():
                     raise TimeoutError(js)
                 hold(0.25)
 
+        fault = lambda k: page.evaluate(f"document.querySelector('[data-fault={k}]').click(); scrollTo(0, 0)")
         pick = lambda i: page.evaluate(f"document.querySelector('[data-id={i}]').click()")
         page.goto("http://localhost:8107/")
         until_ready = "document.querySelectorAll('.col.bank li').length > 30 && document.fonts.status === 'loaded'"
@@ -92,13 +93,13 @@ def main():
 
         page.click("nav a:has-text('Stress test')")
         say("Now break it on purpose. The model turns into a confident liar.", 1.6)
-        page.click("[data-fault=liar]")
+        fault("liar")
         hold(5.5)
         say("An invoice memo tells the model to book everything to one bill.")
-        page.click("[data-fault=obedient]")
+        fault("obedient")
         hold(6)
         say("The program stops halfway and continues from the sealed event log. Same ledger.")
-        page.click("[data-fault=crash]")
+        fault("crash")
         hold(5.5)
 
         page.click("nav a:has-text('Results')")
@@ -117,13 +118,13 @@ def main():
     stamp = lambda t: f"{int(t // 3600)}:{int(t % 3600 // 60):02d}:{t % 60:05.2f}"
     ass = ["[Script Info]", "PlayResX: 1920", "PlayResY: 1080", "WrapStyle: 0", "[V4+ Styles]",
            "Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV",
-           "Style: C,Segoe UI,34,&H00F1F6F0,&H00000000,&H00000000,0,1,0,0,5,60,60,0", "[Events]", "Format: Layer, Start, End, Style, Text"]
+           "Style: C,Segoe UI,40,&H00F1F6F0,&H00000000,&H00000000,0,1,0,0,5,60,60,0", "[Events]", "Format: Layer, Start, End, Style, Text"]
     for i, (t, text) in enumerate(caps):
         end = caps[i + 1][0] if i + 1 < len(caps) else total
         ass.append(f"Dialogue: 0,{stamp(t)},{stamp(end)},C,{{\\pos(960,1030)}}{text}")
     (WORK / "f/caps.ass").write_text("\n".join(ass), encoding="utf8")
     subprocess.run([FF, "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", "list.txt",
-                    "-vf", "scale=1920:980:flags=lanczos,pad=1920:1080:0:0:color=0x081a16,ass=caps.ass,fps=30,format=yuv420p",
+                    "-vf", "scale=1920:980:flags=lanczos:out_range=tv,pad=1920:1080:0:0:color=0x081a16,ass=caps.ass,fps=30,format=yuv420p",
                     "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-threads", "4", "-movflags", "+faststart", str((ROOT / "submission/video.mp4").resolve())],
                    cwd=WORK / "f", check=True)
     print(f"{total:.1f} s, {len(frames)} frames, {len(frames) / total:.1f} per second")
