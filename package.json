@@ -1,0 +1,17 @@
+{
+  "name": "counterfoil",
+  "version": "1.0.0",
+  "description": "A crew of agents that reconciles a month of messy books. Agents propose, exact arithmetic decides.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Arnur Kuyanov",
+  "private": true,
+  "scripts": {
+    "start": "node tools/serve.mjs 8107",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "python tests/browser_smoke.py",
+    "months": "node tools/make-months.mjs",
+    "bench": "node src/bench/run.mjs",
+    "vendor": "node tools/vendor.mjs"
+  }
+}

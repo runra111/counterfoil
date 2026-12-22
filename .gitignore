@@ -1,0 +1,8 @@
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+submission/video.mp4
+submission/work/
+.cache/
+.tmp/
