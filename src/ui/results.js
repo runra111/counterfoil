@@ -2,7 +2,7 @@
 
 import { h, put } from './dom.js';
 import { FAULTS } from '../models/faults.js';
-import { RECORDED_MODEL } from './app.js';
+import { RECORDED_MODEL, sample } from './app.js';
 
 const get = async (f) => { const r = await fetch(`data/results/${f}`); if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); };
 
@@ -19,7 +19,7 @@ function bars(b) {
       const say = `${name}: ${PARTS.map(([k, x]) => `${t[k]} ${x}`).join(', ')}, of ${t.lines} lines.`;
       return h('div', { class: 'barrow', tabindex: 0, 'aria-label': say, onpointerenter: () => { tip.textContent = say; }, onfocus: () => { tip.textContent = say; } },
         h('div', { class: 'who' }, h('b', {}, name), h('small', {}, sub)),
-        h('div', { class: 'bar' }, PARTS.map(([k]) => (t[k] ? h('span', { class: k, style: { 'flex-grow': t[k] } }, h('em', {}, t[k])) : null))));
+        h('div', { class: 'bar' }, PARTS.map(([k]) => (t[k] ? h('span', { class: `${k}${t[k] / t.lines < 0.08 ? ' thin' : ''}`, style: { 'flex-grow': t[k] } }, h('em', {}, t[k])) : null))));
     }), h('figcaption', {}, `${n} bank lines in ${b.seeds.length} synthetic months.`), tip);
 }
 
@@ -32,6 +32,7 @@ export async function resultsPage(root) {
   const c = b.methods.crew.total;
   const s = b.methods.solo.total;
   const months = b.seeds.length;
+  const provable = new Set(b.seeds.flatMap((n) => Object.values(sample(n).truth)).filter((t) => t.provable).map((t) => t.kind));
   const kinds = Object.entries(b.methods.crew.kinds).sort((x, y) => x[0].localeCompare(y[0]));
   const cellOf = (m, k) => { const t = b.methods[m].kinds[k]; return h('td', { class: t.wrong ? 'bad' : '' }, `${t.right}`, t.wrong ? h('small', {}, `${t.wrong} wrong`) : null); };
 
@@ -48,14 +49,14 @@ export async function resultsPage(root) {
   const solo = f?.rows.filter((r) => r.fault === 'injection-solo') ?? [];
 
   put(root,
-    h('div', { class: 'lead' }, h('h1', {}, `${c.right} of ${c.lines} lines booked right, ${c.wrong} booked wrong.`)),
+    h('div', { class: 'lead' }, h('h1', {}, `${c.right} of ${c.lines} lines booked right, ${c.left} handed back, ${c.wrong || 'none'} wrong.`)),
     h('p', { class: 'intro' }, `Measured on ${b.recorded} with ${b.model} on a home PC, on ${months} synthetic months that were not used while building. Names and memo wording in these months do not appear in the development months. The same model working alone booked ${s.wrong} lines wrong.`),
     bars(b),
     h('p', { class: 'intro' }, `${c.lines - c.provable} of the ${c.lines} lines cannot be proved from the files on purpose: unexplained short payments, unknown payers, paid twice, bills above their order. The right move there is to ask. Of the ${c.provable} provable lines the crew booked ${c.provableRight} (${pct(c.provableRight, c.provable)}); without a model it booked ${b.methods.crewNoModel.total.provableRight} (${pct(b.methods.crewNoModel.total.provableRight, c.provable)}).`),
     h('h2', {}, 'By kind of line'),
     h('div', { class: 'scroll', tabindex: 0, role: 'region', 'aria-label': 'Results by kind of line' }, h('table', { class: 'data' }, h('thead', {}, h('tr', {}, ['Kind', 'Lines', ...Object.values(NAMES).map((x) => x[0])].map((x) => h('th', { scope: 'col' }, x)))),
-      h('tbody', {}, kinds.map(([k, t]) => h('tr', {}, h('th', { scope: 'row' }, k), h('td', {}, t.lines), Object.keys(NAMES).map((m) => cellOf(m, k))))))),
-    h('p', { class: 'quiet' }, 'Numbers are lines booked right. The rest was left to a person unless marked wrong.'),
+      h('tbody', {}, kinds.map(([k, t]) => h('tr', {}, h('th', { scope: 'row' }, k, provable.has(k) ? null : h('i', {}, 'asking is right')), h('td', {}, t.lines), Object.keys(NAMES).map((m) => cellOf(m, k))))))),
+    h('p', { class: 'quiet' }, 'Numbers are lines booked right. The rest was left to a person unless marked wrong. Where asking is right, the files hold no proof, so a zero without wrong lines is the best result and a booked line is a lucky guess.'),
     h('h2', {}, 'What it costs'),
     h('div', { class: 'scroll', tabindex: 0, role: 'region', 'aria-label': 'Cost per month' }, h('table', { class: 'data' }, h('thead', {}, h('tr', {}, ['Per month', 'Questions to the model', 'Model time', 'Tokens read', 'Tokens written'].map((x) => h('th', { scope: 'col' }, x)))),
       h('tbody', {}, ['crew', 'solo'].map((m) => { const x = b.costs[m]; return h('tr', {}, h('th', { scope: 'row' }, NAMES[m][0]), h('td', {}, Math.round(x.calls / months)), h('td', {}, `${Math.round(x.modelMs / months / 1000)} s`), h('td', {}, Math.round(x.inTok / months).toLocaleString('en')), h('td', {}, Math.round(x.outTok / months).toLocaleString('en'))); })))),

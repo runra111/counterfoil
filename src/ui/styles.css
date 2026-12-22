@@ -129,7 +129,6 @@ q{background:#fff;padding:1px 5px;quotes:none;box-decoration-break:clone;-webkit
 .scrub :focus-visible{outline-color:#ff6f9a}
 
 #page-stress,#page-results,#page-how{padding-bottom:80px}
-#page-results>*,#page-how>*{max-width:1040px}
 .intro{max-width:760px;margin:0 0 26px;font-size:18px}
 #page-results h2,#page-how h2{margin:52px 0 14px}
 .split{display:grid;grid-template-columns:340px minmax(0,1fr);gap:48px;align-items:start}
@@ -168,10 +167,13 @@ details{margin-top:20px}summary{cursor:pointer;font-weight:600;margin-bottom:8px
 .data.wide td:last-child,.data.wide th:last-child{text-align:left;padding-left:36px}
 .plain{padding-left:20px;max-width:760px}.plain li{margin-bottom:8px}
 
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:0 56px;align-items:start}
+.data th i{font-style:normal;color:var(--soft);font-size:15px;margin-left:10px}
+.bar .thin em{padding:0 5px}
 .story{max-width:760px;font-size:19px}.story p{margin-bottom:14px}
-.demo{display:grid;grid-template-columns:1fr 1fr;gap:36px;margin:26px 0;max-width:none;width:min(1040px,calc(100vw - 2*var(--pad)))}
+.demo{display:grid;grid-template-columns:1fr 1fr;gap:36px;margin:26px 0;width:min(1040px,calc(100vw - 2*var(--pad)))}
 .demo figcaption{font-size:16px;padding-top:12px}
-.crew>div,.nine li{display:grid;grid-template-columns:150px 1fr;gap:18px;padding:12px 0;border-top:1px solid var(--mid);max-width:860px}
+.crew>div,.nine li{display:grid;grid-template-columns:120px 1fr;gap:18px;padding:12px 0;border-top:1px solid var(--mid);max-width:860px}
 .crew dt,.nine b{font-weight:600}
 .nine{list-style:none;padding:0}
 
@@ -207,7 +209,7 @@ progress{width:100%;accent-color:var(--ink)}
   .col li{height:25px}.slip,.edge{height:24px}
   .say{gap:10px;flex-wrap:wrap}.now{flex-basis:100%;order:3;white-space:normal;height:2.7em;line-height:1.35;font-size:15px}
   .tape{grid-template-columns:1fr}.scrub .lanes,.run .lanes{display:none}
-  .barrow{grid-template-columns:1fr;gap:4px}
+  .barrow{grid-template-columns:1fr;gap:4px}.bar .thin em{display:none}
   .demo{grid-template-columns:1fr}
   .crew>div,.nine li{grid-template-columns:1fr;gap:2px}
   .choices li{grid-template-columns:1fr}.choices li>button{justify-self:start}
