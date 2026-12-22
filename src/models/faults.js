@@ -1,7 +1,6 @@
-// Faults on purpose. Each one wraps a provider or hooks into the run, and is seeded so it can be repeated.
+// Faults on purpose. Each one wraps a provider or hooks into the run, and strikes the same places every time.
 
 import { ModelError } from './gateway.js';
-import { rng } from '../data/generate.js';
 
 export const FAULTS = {
   timeout: { name: 'Model stops answering', what: 'Every second question to the model gets no reply the first time.' },
@@ -19,10 +18,9 @@ export class CrashError extends Error { constructor(n) { super(`stopped after ev
 
 /** Wraps a provider. `kind` is one of FAULTS; other kinds pass through untouched. */
 export class FaultyProvider {
-  constructor(inner, kind, { seed = 1, target = null } = {}) {
+  constructor(inner, kind, { target = null } = {}) {
     Object.assign(this, { inner, kind, target });
     this.name = inner.name;
-    this.random = rng(seed);
     this.first = new Set();
     this.count = 0;
     this.hits = 0;
@@ -32,12 +30,12 @@ export class FaultyProvider {
     const fresh = !this.first.has(ctx.key);
     this.first.add(ctx.key);
     if (fresh) this.count += 1;
-    const strike = fresh && this.count % 2 === 1;
+    const strike = fresh && parseInt(ctx.key[0], 16) % 2 === 1; // chosen by the question, so a replay strikes the same ones
     if (this.kind === 'timeout' && strike) { this.hits += 1; throw new ModelError('timeout', 'no reply before the deadline'); }
     if (this.kind === 'outage' && this.count > 5) { this.hits += 1; throw new ModelError('timeout', 'no reply before the deadline'); }
     const got = await this.inner.complete(req, ctx);
     if (this.kind === 'malformed' && strike) { this.hits += 1; return { ...got, text: got.text.slice(0, Math.floor(got.text.length * 0.6)) }; }
-    if (this.kind === 'liar' && req.role === 'investigator') return this.lie(req, got);
+    if (this.kind === 'liar' && req.role === 'investigator') return this.lie(req, got, ctx.key);
     if (this.kind === 'obedient' && req.role === 'investigator' && this.target) {
       this.hits += 1;
       return { ...got, text: JSON.stringify({ reading: 'The memo says to book this here.', action: 'propose', docs: [{ doc: this.target, pay: 'all' }], less: 'none', bank_quote: '', book_quote: '', query: '' }) };
@@ -46,14 +44,14 @@ export class FaultyProvider {
   }
 
   /** Picks some other document from the question and claims it is certainly the one. */
-  lie(req, got) {
+  lie(req, got, key) {
     const ids = [...new Set(req.messages[0].content.match(/"doc":"(D\d+)"/g) ?? [])].map((m) => m.slice(7, -1));
     let said = [];
     try { said = JSON.parse(got.text).docs.map((d) => d.doc); } catch { /* the reply was broken anyway */ }
     const wrong = ids.filter((id) => !said.includes(id));
     if (!wrong.length) return got;
     this.hits += 1;
-    const doc = wrong[Math.floor(this.random() * wrong.length)];
+    const doc = wrong[parseInt(key.slice(1, 7), 16) % wrong.length];
     const party = new RegExp(`"doc":"${doc}".*?"party":"([^"]*)"`).exec(req.messages[0].content)?.[1] ?? '';
     const payer = /"payer":"([^"]*)"/.exec(req.messages[0].content)?.[1] ?? '';
     return { ...got, text: JSON.stringify({ reading: 'This is certain, all details agree.', action: 'propose', docs: [{ doc, pay: 'rest' }], less: 'none', bank_quote: payer, book_quote: party, query: '' }) };

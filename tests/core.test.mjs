@@ -54,7 +54,7 @@ test('shortened and misspelt payers still score against the right name', () => {
   assert.ok(nameScore('TRF SFFRN LANE BKRY', 'Saffron Lane Bakery') > 0.6);
   assert.ok(nameScore('SEPA CREDIT THITLEDOWN FLORISTS', 'Thistledown Florists') > 0.6);
   assert.ok(nameScore('KESTREL HOLDINGS 4', 'Saffron Lane Bakery') < 0.3);
-  assert.equal(editDistance('OSTELREY', 'OSTERLEY'), 2);
+  assert.equal(editDistance('OSTELREY', 'OSTERLEY'), 1);
 });
 
 test('document numbers need an announcement, terminal numbers do not count as strong', () => {

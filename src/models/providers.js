@@ -16,6 +16,18 @@ export class RecordedProvider {
   }
 }
 
+/** Answers from a journal when it can and asks the real model otherwise. Used by the bench to record. */
+export class CachedProvider {
+  constructor(inner, journal, used = null) { this.name = inner.name; Object.assign(this, { inner, journal, used }); }
+
+  async complete(req, ctx) {
+    let r = this.journal.get(ctx.key);
+    if (!r) { r = await this.inner.complete(req, ctx); this.journal.set(ctx.key, r); }
+    this.used?.set(ctx.key, r);
+    return { ...r };
+  }
+}
+
 export class OllamaProvider {
   constructor({ model = 'qwen3-vl:4b-instruct', url = 'http://localhost:11434' } = {}) {
     this.name = `Ollama: ${model}`;

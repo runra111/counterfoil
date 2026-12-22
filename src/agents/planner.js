@@ -10,6 +10,9 @@ export const unsolved = (s) => s.lineOrder.map((id) => s.lines[id]).filter((l) =
 const openLines = (s) => s.lineOrder.map((id) => s.lines[id]).filter((l) => l.status === 'open');
 export const answers = (s) => Object.values(s.questions).filter((q) => q.answer).length;
 
+/** The match is known and only a control stands in the way, so there is nothing for a model to find. */
+const needsApproval = (s, id) => (s.refused[id] ?? []).some((r) => ['over_po', 'no_po', 'po_party'].includes(r.verdict.reason));
+
 /** The next piece of work, from the state and nothing else. */
 export function next(s, { hasModel, repeats, width }) {
   const hold = repeats.find((r) => !s.questions[r.item]);
@@ -19,7 +22,7 @@ export function next(s, { hasModel, repeats, width }) {
   const model = hasModel && !s.modelDown;
   if (model && !s.planned && open.length) return { do: 'plan', lines: open };
   if (model) {
-    const todo = open.filter((l) => !s.cases[l.id]);
+    const todo = open.filter((l) => !s.cases[l.id] && !needsApproval(s, l.id));
     if (todo.length) return { do: 'cases', lines: wave(s, todo, width) };
   }
   const ask = open[0];
