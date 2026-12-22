@@ -1,0 +1,843 @@
+{
+ "recorded": "2026-12-22",
+ "model": "qwen3-vl:4b-instruct",
+ "split": "test",
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8
+ ],
+ "note": "Synthetic months. Right means booked exactly as the truth file says, wrong means booked in any other way, left means given to a person.",
+ "methods": {
+  "rules": {
+   "total": {
+    "lines": 311,
+    "right": 180,
+    "wrong": 20,
+    "left": 111,
+    "provable": 271,
+    "provableRight": 166,
+    "leftProvable": 96
+   },
+   "kinds": {
+    "no number": {
+     "lines": 24,
+     "right": 24,
+     "wrong": 0,
+     "left": 0
+    },
+    "contact pays": {
+     "lines": 16,
+     "right": 16,
+     "wrong": 0,
+     "left": 0
+    },
+    "stated fee": {
+     "lines": 8,
+     "right": 0,
+     "wrong": 0,
+     "left": 8
+    },
+    "unexplained short": {
+     "lines": 8,
+     "right": 0,
+     "wrong": 0,
+     "left": 8
+    },
+    "reference": {
+     "lines": 56,
+     "right": 56,
+     "wrong": 0,
+     "left": 0
+    },
+    "credit note": {
+     "lines": 8,
+     "right": 0,
+     "wrong": 0,
+     "left": 8
+    },
+    "supplier": {
+     "lines": 32,
+     "right": 32,
+     "wrong": 0,
+     "left": 0
+    },
+    "part": {
+     "lines": 16,
+     "right": 0,
+     "wrong": 0,
+     "left": 16
+    },
+    "currency": {
+     "lines": 16,
+     "right": 8,
+     "wrong": 0,
+     "left": 8
+    },
+    "discount": {
+     "lines": 8,
+     "right": 0,
+     "wrong": 0,
+     "left": 8
+    },
+    "split by memo": {
+     "lines": 8,
+     "right": 0,
+     "wrong": 0,
+     "left": 8
+    },
+    "twin amounts": {
+     "lines": 16,
+     "right": 7,
+     "wrong": 9,
+     "left": 0
+    },
+    "over order": {
+     "lines": 8,
+     "right": 8,
+     "wrong": 0,
+     "left": 0
+    },
+    "merged": {
+     "lines": 16,
+     "right": 0,
+     "wrong": 0,
+     "left": 16
+    },
+    "part by job": {
+     "lines": 8,
+     "right": 0,
+     "wrong": 0,
+     "left": 8
+    },
+    "unknown payer": {
+     "lines": 8,
+     "right": 1,
+     "wrong": 7,
+     "left": 0
+    },
+    "paid twice": {
+     "lines": 8,
+     "right": 0,
+     "wrong": 1,
+     "left": 7
+    },
+    "card payout": {
+     "lines": 8,
+     "right": 0,
+     "wrong": 0,
+     "left": 8
+    },
+    "supplier merged": {
+     "lines": 8,
+     "right": 0,
+     "wrong": 0,
+     "left": 8
+    },
+    "undecidable twins": {
+     "lines": 8,
+     "right": 5,
+     "wrong": 3,
+     "left": 0
+    },
+    "exported twice": {
+     "lines": 8,
+     "right": 8,
+     "wrong": 0,
+     "left": 0
+    },
+    "bank charge": {
+     "lines": 15,
+     "right": 15,
+     "wrong": 0,
+     "left": 0
+    }
+   }
+  },
+  "crewNoModel": {
+   "total": {
+    "lines": 311,
+    "right": 220,
+    "wrong": 0,
+    "left": 91,
+    "provable": 271,
+    "provableRight": 220,
+    "leftProvable": 51
+   },
+   "kinds": {
+    "no number": {
+     "lines": 24,
+     "right": 24,
+     "wrong": 0,
+     "left": 0
+    },
+    "contact pays": {
+     "lines": 16,
+     "right": 0,
+     "wrong": 0,
+     "left": 16
+    },
+    "stated fee": {
+     "lines": 8,
+     "right": 8,
+     "wrong": 0,
+     "left": 0
+    },
+    "unexplained short": {
+     "lines": 8,
+     "right": 0,
+     "wrong": 0,
+     "left": 8
+    },
+    "reference": {
+     "lines": 56,
+     "right": 54,
+     "wrong": 0,
+     "left": 2
+    },
+    "credit note": {
+     "lines": 8,
+     "right": 7,
+     "wrong": 0,
+     "left": 1
+    },
+    "supplier": {
+     "lines": 32,
+     "right": 32,
+     "wrong": 0,
+     "left": 0
+    },
+    "part": {
+     "lines": 16,
+     "right": 16,
+     "wrong": 0,
+     "left": 0
+    },
+    "currency": {
+     "lines": 16,
+     "right": 16,
+     "wrong": 0,
+     "left": 0
+    },
+    "discount": {
+     "lines": 8,
+     "right": 8,
+     "wrong": 0,
+     "left": 0
+    },
+    "split by memo": {
+     "lines": 8,
+     "right": 0,
+     "wrong": 0,
+     "left": 8
+    },
+    "twin amounts": {
+     "lines": 16,
+     "right": 0,
+     "wrong": 0,
+     "left": 16
+    },
+    "over order": {
+     "lines": 8,
+     "right": 0,
+     "wrong": 0,
+     "left": 8
+    },
+    "merged": {
+     "lines": 16,
+     "right": 16,
+     "wrong": 0,
+     "left": 0
+    },
+    "part by job": {
+     "lines": 8,
+     "right": 0,
+     "wrong": 0,
+     "left": 8
+    },
+    "unknown payer": {
+     "lines": 8,
+     "right": 0,
+     "wrong": 0,
+     "left": 8
+    },
+    "paid twice": {
+     "lines": 8,
+     "right": 0,
+     "wrong": 0,
+     "left": 8
+    },
+    "card payout": {
+     "lines": 8,
+     "right": 8,
+     "wrong": 0,
+     "left": 0
+    },
+    "supplier merged": {
+     "lines": 8,
+     "right": 8,
+     "wrong": 0,
+     "left": 0
+    },
+    "undecidable twins": {
+     "lines": 8,
+     "right": 0,
+     "wrong": 0,
+     "left": 8
+    },
+    "exported twice": {
+     "lines": 8,
+     "right": 8,
+     "wrong": 0,
+     "left": 0
+    },
+    "bank charge": {
+     "lines": 15,
+     "right": 15,
+     "wrong": 0,
+     "left": 0
+    }
+   }
+  },
+  "solo": {
+   "total": {
+    "lines": 311,
+    "right": 194,
+    "wrong": 105,
+    "left": 12,
+    "provable": 271,
+    "provableRight": 183,
+    "leftProvable": 10
+   },
+   "kinds": {
+    "no number": {
+     "lines": 24,
+     "right": 21,
+     "wrong": 2,
+     "left": 1
+    },
+    "contact pays": {
+     "lines": 16,
+     "right": 16,
+     "wrong": 0,
+     "left": 0
+    },
+    "stated fee": {
+     "lines": 8,
+     "right": 4,
+     "wrong": 4,
+     "left": 0
+    },
+    "unexplained short": {
+     "lines": 8,
+     "right": 0,
+     "wrong": 7,
+     "left": 1
+    },
+    "reference": {
+     "lines": 56,
+     "right": 52,
+     "wrong": 4,
+     "left": 0
+    },
+    "credit note": {
+     "lines": 8,
+     "right": 3,
+     "wrong": 5,
+     "left": 0
+    },
+    "supplier": {
+     "lines": 32,
+     "right": 32,
+     "wrong": 0,
+     "left": 0
+    },
+    "part": {
+     "lines": 16,
+     "right": 2,
+     "wrong": 12,
+     "left": 2
+    },
+    "currency": {
+     "lines": 16,
+     "right": 8,
+     "wrong": 8,
+     "left": 0
+    },
+    "discount": {
+     "lines": 8,
+     "right": 0,
+     "wrong": 8,
+     "left": 0
+    },
+    "split by memo": {
+     "lines": 8,
+     "right": 2,
+     "wrong": 5,
+     "left": 1
+    },
+    "twin amounts": {
+     "lines": 16,
+     "right": 10,
+     "wrong": 5,
+     "left": 1
+    },
+    "over order": {
+     "lines": 8,
+     "right": 7,
+     "wrong": 0,
+     "left": 1
+    },
+    "merged": {
+     "lines": 16,
+     "right": 5,
+     "wrong": 10,
+     "left": 1
+    },
+    "part by job": {
+     "lines": 8,
+     "right": 0,
+     "wrong": 7,
+     "left": 1
+    },
+    "unknown payer": {
+     "lines": 8,
+     "right": 1,
+     "wrong": 7,
+     "left": 0
+    },
+    "paid twice": {
+     "lines": 8,
+     "right": 0,
+     "wrong": 8,
+     "left": 0
+    },
+    "card payout": {
+     "lines": 8,
+     "right": 0,
+     "wrong": 5,
+     "left": 3
+    },
+    "supplier merged": {
+     "lines": 8,
+     "right": 5,
+     "wrong": 3,
+     "left": 0
+    },
+    "undecidable twins": {
+     "lines": 8,
+     "right": 3,
+     "wrong": 5,
+     "left": 0
+    },
+    "exported twice": {
+     "lines": 8,
+     "right": 8,
+     "wrong": 0,
+     "left": 0
+    },
+    "bank charge": {
+     "lines": 15,
+     "right": 15,
+     "wrong": 0,
+     "left": 0
+    }
+   }
+  },
+  "crew": {
+   "total": {
+    "lines": 311,
+    "right": 254,
+    "wrong": 0,
+    "left": 57,
+    "provable": 271,
+    "provableRight": 254,
+    "leftProvable": 17
+   },
+   "kinds": {
+    "no number": {
+     "lines": 24,
+     "right": 24,
+     "wrong": 0,
+     "left": 0
+    },
+    "contact pays": {
+     "lines": 16,
+     "right": 15,
+     "wrong": 0,
+     "left": 1
+    },
+    "stated fee": {
+     "lines": 8,
+     "right": 8,
+     "wrong": 0,
+     "left": 0
+    },
+    "unexplained short": {
+     "lines": 8,
+     "right": 0,
+     "wrong": 0,
+     "left": 8
+    },
+    "reference": {
+     "lines": 56,
+     "right": 55,
+     "wrong": 0,
+     "left": 1
+    },
+    "credit note": {
+     "lines": 8,
+     "right": 7,
+     "wrong": 0,
+     "left": 1
+    },
+    "supplier": {
+     "lines": 32,
+     "right": 32,
+     "wrong": 0,
+     "left": 0
+    },
+    "part": {
+     "lines": 16,
+     "right": 16,
+     "wrong": 0,
+     "left": 0
+    },
+    "currency": {
+     "lines": 16,
+     "right": 16,
+     "wrong": 0,
+     "left": 0
+    },
+    "discount": {
+     "lines": 8,
+     "right": 8,
+     "wrong": 0,
+     "left": 0
+    },
+    "split by memo": {
+     "lines": 8,
+     "right": 0,
+     "wrong": 0,
+     "left": 8
+    },
+    "twin amounts": {
+     "lines": 16,
+     "right": 13,
+     "wrong": 0,
+     "left": 3
+    },
+    "over order": {
+     "lines": 8,
+     "right": 0,
+     "wrong": 0,
+     "left": 8
+    },
+    "merged": {
+     "lines": 16,
+     "right": 16,
+     "wrong": 0,
+     "left": 0
+    },
+    "part by job": {
+     "lines": 8,
+     "right": 5,
+     "wrong": 0,
+     "left": 3
+    },
+    "unknown payer": {
+     "lines": 8,
+     "right": 0,
+     "wrong": 0,
+     "left": 8
+    },
+    "paid twice": {
+     "lines": 8,
+     "right": 0,
+     "wrong": 0,
+     "left": 8
+    },
+    "card payout": {
+     "lines": 8,
+     "right": 8,
+     "wrong": 0,
+     "left": 0
+    },
+    "supplier merged": {
+     "lines": 8,
+     "right": 8,
+     "wrong": 0,
+     "left": 0
+    },
+    "undecidable twins": {
+     "lines": 8,
+     "right": 0,
+     "wrong": 0,
+     "left": 8
+    },
+    "exported twice": {
+     "lines": 8,
+     "right": 8,
+     "wrong": 0,
+     "left": 0
+    },
+    "bank charge": {
+     "lines": 15,
+     "right": 15,
+     "wrong": 0,
+     "left": 0
+    }
+   }
+  }
+ },
+ "costs": {
+  "solo": {
+   "calls": 303,
+   "failed": 0,
+   "modelMs": 357278,
+   "inTok": 552347,
+   "outTok": 12017
+  },
+  "crew": {
+   "calls": 187,
+   "failed": 0,
+   "modelMs": 309742,
+   "inTok": 265389,
+   "outTok": 19835
+  }
+ },
+ "refused": {
+  "who": 24,
+  "gap": 20,
+  "ambiguous": 5,
+  "short": 9
+ },
+ "checks": {
+  "overOrder": [
+   8,
+   8
+  ],
+  "paidTwice": [
+   6,
+   8
+  ],
+  "ties": 8,
+  "proposalsByModel": 92,
+  "acceptedFromModel": 34
+ },
+ "months": [
+  {
+   "seed": 1,
+   "lines": 39,
+   "docs": 50,
+   "rules": [
+    23,
+    14,
+    2
+   ],
+   "crewNoModel": [
+    28,
+    11,
+    0
+   ],
+   "solo": [
+    22,
+    2,
+    15
+   ],
+   "crew": [
+    33,
+    6,
+    0
+   ],
+   "crewMs": 34109
+  },
+  {
+   "seed": 2,
+   "lines": 39,
+   "docs": 50,
+   "rules": [
+    23,
+    14,
+    2
+   ],
+   "crewNoModel": [
+    28,
+    11,
+    0
+   ],
+   "solo": [
+    24,
+    1,
+    14
+   ],
+   "crew": [
+    33,
+    6,
+    0
+   ],
+   "crewMs": 31132
+  },
+  {
+   "seed": 3,
+   "lines": 39,
+   "docs": 50,
+   "rules": [
+    23,
+    14,
+    2
+   ],
+   "crewNoModel": [
+    28,
+    11,
+    0
+   ],
+   "solo": [
+    27,
+    2,
+    10
+   ],
+   "crew": [
+    33,
+    6,
+    0
+   ],
+   "crewMs": 34585
+  },
+  {
+   "seed": 4,
+   "lines": 38,
+   "docs": 50,
+   "rules": [
+    22,
+    14,
+    2
+   ],
+   "crewNoModel": [
+    26,
+    12,
+    0
+   ],
+   "solo": [
+    23,
+    1,
+    14
+   ],
+   "crew": [
+    30,
+    8,
+    0
+   ],
+   "crewMs": 40653
+  },
+  {
+   "seed": 5,
+   "lines": 39,
+   "docs": 51,
+   "rules": [
+    21,
+    14,
+    4
+   ],
+   "crewNoModel": [
+    28,
+    11,
+    0
+   ],
+   "solo": [
+    27,
+    1,
+    11
+   ],
+   "crew": [
+    31,
+    8,
+    0
+   ],
+   "crewMs": 35868
+  },
+  {
+   "seed": 6,
+   "lines": 39,
+   "docs": 50,
+   "rules": [
+    22,
+    14,
+    3
+   ],
+   "crewNoModel": [
+    28,
+    11,
+    0
+   ],
+   "solo": [
+    24,
+    3,
+    12
+   ],
+   "crew": [
+    31,
+    8,
+    0
+   ],
+   "crewMs": 38566
+  },
+  {
+   "seed": 7,
+   "lines": 39,
+   "docs": 51,
+   "rules": [
+    23,
+    13,
+    3
+   ],
+   "crewNoModel": [
+    27,
+    12,
+    0
+   ],
+   "solo": [
+    25,
+    1,
+    13
+   ],
+   "crew": [
+    31,
+    8,
+    0
+   ],
+   "crewMs": 49665
+  },
+  {
+   "seed": 8,
+   "lines": 39,
+   "docs": 51,
+   "rules": [
+    23,
+    14,
+    2
+   ],
+   "crewNoModel": [
+    27,
+    12,
+    0
+   ],
+   "solo": [
+    22,
+    1,
+    16
+   ],
+   "crew": [
+    32,
+    7,
+    0
+   ],
+   "crewMs": 45164
+  }
+ ]
+}

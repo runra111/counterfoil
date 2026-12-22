@@ -81,8 +81,8 @@ export class ClaudeProvider {
       const r = await api.beta.messages.create({
         model: this.model,
         max_tokens: 8000,
-        betas: ['server-side-fallback-2026-07-01'],
-        fallbacks: 'default',
+        // A declined request may be answered by another Claude model. Haiku has no such fallback.
+        ...(this.model.includes('haiku') ? {} : { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' }),
         system: req.system,
         messages: req.messages,
         output_config: { effort: 'low', format: { type: 'json_schema', schema: withoutLimits(req.schema) } },

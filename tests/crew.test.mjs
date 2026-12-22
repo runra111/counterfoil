@@ -227,3 +227,35 @@ test('the key given for Claude never appears on the provider object', () => {
   const p = new ClaudeProvider({ key: 'test-key-value', load: null });
   assert.ok(!JSON.stringify(p).includes('test-key-value'));
 });
+
+/** The real SDK with a stand-in for the network: checks what would be sent and how answers are read. */
+async function claude(model, status, body) {
+  const sent = [];
+  const old = globalThis.fetch;
+  globalThis.fetch = async (url, init) => { sent.push({ url: String(url), init, body: JSON.parse(init.body) }); return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } }); };
+  try {
+    const p = new ClaudeProvider({ key: 'test-key-value', model, load: () => import('../vendor/anthropic.js') });
+    const req = { system: 'S', messages: [{ role: 'user', content: 'Q' }], schema: { type: 'object', properties: { docs: { type: 'array', maxItems: 4, items: { type: 'string' } } }, required: ['docs'], additionalProperties: false } };
+    const out = await p.complete(req, { signal: new AbortController().signal }).catch((e) => e);
+    return { sent, out };
+  } finally { globalThis.fetch = old; }
+}
+const claudeSays = (more) => ({ id: 'm', type: 'message', role: 'assistant', model: 'x', content: [{ type: 'text', text: '{"docs":[]}' }], stop_reason: 'end_turn', usage: { input_tokens: 5, output_tokens: 3 }, ...more });
+
+test('a Claude request has the right shape and goes only to the Claude API', async () => {
+  const { sent, out } = await claude('claude-opus-5-6', 200, claudeSays());
+  assert.deepEqual(out, { text: '{"docs":[]}', inTok: 5, outTok: 3 });
+  assert.equal(new URL(sent[0].url).origin, 'https://api.anthropic.com');
+  const b = sent[0].body;
+  assert.equal(b.model, 'claude-opus-5-6');
+  assert.equal(b.fallbacks, 'default');
+  assert.equal(b.output_config.format.type, 'json_schema');
+  assert.ok(!JSON.stringify(b).includes('maxItems') && !JSON.stringify(b).includes('test-key-value'));
+  assert.equal((await claude('claude-haiku-5-5', 200, claudeSays())).sent[0].body.fallbacks, undefined);
+});
+
+test('Claude refusals, cut replies and a bad key become named errors', async () => {
+  assert.equal((await claude('claude-opus-5-6', 200, claudeSays({ stop_reason: 'refusal' }))).out.kind, 'refused');
+  assert.equal((await claude('claude-opus-5-6', 200, claudeSays({ stop_reason: 'max_tokens' }))).out.kind, 'malformed');
+  assert.equal((await claude('claude-opus-5-6', 401, { type: 'error', error: { type: 'authentication_error', message: 'no' } })).out.kind, 'key');
+});

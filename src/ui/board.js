@@ -39,6 +39,8 @@ export class Board {
       return this.rows[d.id];
     }));
     this.order = null;
+    this.moving = null; // an animation of the previous month stops here
+    this.shift = 0;
   }
 
   /** Draws the state as it was after one event. `event` is that event, shown as work in progress. */
@@ -87,10 +89,12 @@ export class Board {
     this.order = key;
     this.docs.append(...want.map((id) => this.rows[id]));
     if (first) return;
-    this.moving = new Map();
+    const moving = new Map();
+    this.moving = moving;
     const start = performance.now();
     for (const id of want) { const d = before.get(id) - this.rows[id].offsetTop; if (d) this.moving.set(id, d); }
     const step = (t) => {
+      if (this.moving !== moving) return;
       const k = Math.min(1, (t - start) / 900);
       const left = (1 - k) ** 4;
       for (const [id, d] of this.moving) this.rows[id].style.transform = k < 1 ? `translateY(${d * left}px)` : '';

@@ -10,7 +10,6 @@
     "start": "node tools/serve.mjs 8107",
     "test": "node --test tests/*.test.mjs",
     "test:browser": "python tests/browser_smoke.py",
-    "months": "node tools/make-months.mjs",
     "bench": "node src/bench/run.mjs",
     "vendor": "node tools/vendor.mjs"
   },
