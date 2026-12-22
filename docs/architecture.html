@@ -1,0 +1,87 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Counterfoil: architecture summary</title>
+<style>
+@font-face{font-family:Sofia;src:url(../fonts/SofiaSans.woff2) format("woff2");font-weight:1 1000}
+@page{size:A4;margin:0}
+*{box-sizing:border-box;margin:0}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font:400 10.4pt/1.42 Sofia,sans-serif;color:#0f2a24;background:#d9e6dd}
+.p{width:210mm;height:297mm;padding:15mm 16mm 12mm;background:#d9e6dd;break-after:page;position:relative;overflow:hidden}
+.p:last-child{break-after:auto}
+h1{font-weight:300;font-size:25.5pt;line-height:1.05;letter-spacing:-.02em;margin-bottom:3mm}
+h2{font-weight:500;font-size:14pt;margin:6mm 0 2mm;letter-spacing:-.01em}
+.lead{font-size:11.6pt;max-width:160mm}
+a{color:inherit}
+.links{margin-top:3mm;font-size:9.8pt;color:#3f5a52}
+svg{display:block;width:100%;margin-top:5mm;font-family:Sofia,sans-serif}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 9mm}
+p+p{margin-top:2mm}
+dl{display:grid;grid-template-columns:25mm 1fr;gap:1.6mm 4mm}dt{font-weight:600}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:right;padding:1.3mm 0 1.3mm 4mm;border-bottom:.25mm solid #a3bcb0;font-variant-numeric:tabular-nums;vertical-align:top}
+th{font-weight:500;color:#3f5a52}th:first-child,td:first-child{text-align:left;padding-left:0}
+.f td:last-child,.f th:last-child{text-align:left}
+.b td{font-weight:650}
+.p+.p{font-size:10pt;line-height:1.38}.p+.p h2{margin-top:5mm}.p+.p td,.p+.p th{padding-top:1.1mm;padding-bottom:1.1mm}
+.foot{position:absolute;left:16mm;right:16mm;bottom:9mm;color:#3f5a52;font-size:9pt;display:flex;justify-content:space-between}
+</style>
+<section class="p">
+<h1>Counterfoil<br>Agents propose. Only exact arithmetic can accept.</h1>
+<p class="lead">Counterfoil reconciles a month of messy books: which bank payment belongs to which invoice, bill or credit note. A crew of agents searches for matches. A verifier without a language model decides. What cannot be proved becomes a question for a person.</p>
+<p class="links">Live page: runra111.github.io/counterfoil &nbsp; <span style="white-space:nowrap">Code: github.com/runra111/counterfoil</span> &nbsp; <span style="white-space:nowrap">Video: youtu.be/7vlbWpX_INY</span></p>
+<svg viewBox="0 0 890 452" fill="none" stroke="#0f2a24" stroke-width="1.4">
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#0f2a24" stroke="none"/></marker></defs>
+<g fill="#f0f6f1"><rect x="1" y="1" width="888" height="42"/><rect x="265" y="75" width="360" height="42"/><rect x="1" y="149" width="888" height="52"/>
+<rect x="1" y="243" width="160" height="86"/><rect x="183" y="243" width="160" height="86"/><rect x="365" y="243" width="160" height="86"/><rect x="729" y="243" width="160" height="86"/>
+<rect x="100" y="372" width="350" height="78"/></g>
+<rect x="547" y="243" width="160" height="86" fill="#0f2a24"/>
+<g marker-end="url(#a)"><path d="M445 43V73"/><path d="M445 117V147"/></g>
+<g marker-end="url(#a)" marker-start="url(#a)"><path d="M81 203V241"/><path d="M263 203V241"/><path d="M445 203V241"/><path d="M627 203V241"/><path d="M809 203V241"/></g>
+<g marker-end="url(#a)" marker-start="url(#a)"><path d="M130 331V370"/><path d="M420 331V370"/></g>
+<g fill="#0f2a24" stroke="none" text-anchor="middle" font-size="15">
+<text x="445" y="27">bank.csv &#160;&#160;&#160; invoices.csv &#160;&#160;&#160; bills.txt &#160;&#160;&#160; orders.csv &#160;&#160;&#160; fees and exchange rates</text>
+<text x="445" y="101"><tspan font-weight="650">Intake</tspan>: exact cents, unreadable rows reported</text>
+<text x="445" y="171" font-weight="650" font-size="17">Event log</text><text x="445" y="191" font-size="13.5">append only, each event sealed with SHA-256 over the one before, state = fold(events)</text>
+<g font-weight="650" font-size="17"><text x="81" y="270">Planner</text><text x="263" y="270">Matchers</text><text x="445" y="270">Investigator</text><text x="809" y="270">Clerk</text><text x="275" y="398">Model gateway</text></g>
+<g font-size="13.5"><text x="81" y="292">picks the next step</text><text x="81" y="310">from the log alone</text><text x="263" y="292">four programs,</text><text x="263" y="310">no model</text><text x="445" y="292">model with two tools,</text><text x="445" y="310">on a private copy</text><text x="809" y="292">turns findings</text><text x="809" y="310">into one question</text>
+<text x="275" y="419">deadline, shape check, three tries, breaker, journal</text><text x="275" y="438">recorded replies, Ollama, or Claude</text></g>
+<g fill="#f0f6f1"><text x="627" y="270" font-weight="650" font-size="17">Verifier</text><text x="627" y="292" font-size="13.5">no model, nine checks,</text><text x="627" y="310" font-size="13.5">the only one that books</text></g>
+<g text-anchor="start" font-size="13.5"><text x="492" y="398">Only the planner and the investigator reach a model.</text><text x="492" y="419">Nothing a model writes can book a line. The verifier</text><text x="492" y="438">gets the bare proposal and never the reasoning.</text></g></g></svg>
+<h2>The crew</h2>
+<dl><dt>Planner</dt><dd>Chooses the next step from the log. Asks the model once, in one batch, who may stand behind lines that rules left open.</dd>
+<dt>Matchers</dt><dd>Known charges, document numbers, sums per payer, equal amounts.</dd>
+<dt>Investigator</dt><dd>A tool-using model loop with a word search and a sum search, at most four steps per line. A refusal comes back as feedback.</dd>
+<dt>Verifier</dt><dd>Recomputes both sides open, balance left, sum equal in whole cents, a written source for any difference, dates, payer tied by text, reason for a part payment, no rival explanation, and purchase order limit. Checks again at the moment of booking.</dd>
+<dt>Clerk</dt><dd>Writes the question. The answer goes through the same verifier.</dd></dl>
+<h2>Check it yourself</h2>
+<p>The live page plays recorded replies of the real model; planner, matchers, tools, verifier and log run live on top of them. <b>npm test</b> runs 37 tests. <b>node src/bench/run.mjs main 1-8</b> repeats the results on page 2 with Ollama running. Raw results are in data/results.</p>
+<div class="foot"><span>Counterfoil, architecture summary</span><span>1 of 2</span></div>
+</section>
+<section class="p">
+<div class="two"><div><h2 style="margin-top:0">State, memory and money</h2>
+<p>The log is the only state. Replaying it gives the same ledger, so a run can be scrubbed, stopped after any event and resumed. A changed cent in a saved log is noticed.</p>
+<p>The crew learns one thing, which bank name belongs to which customer, and only from accepted proofs.</p>
+<p>Amounts are integer cents, products use BigInt, and exchange rates are exact fractions. No floating point touches an amount.</p></div>
+<div><h2 style="margin-top:0">Errors and security</h2>
+<p>The second try repeats a question, the third explains what was wrong. After three failed questions in a row the crew finishes without the model.</p>
+<p>File text enters a prompt only inside JSON strings. A planted instruction can waste a question but cannot move money.</p>
+<p>There is no server. Files stay in the page, a Claude key is held in memory only, and the content policy blocks every address except its own and the two model services.</p></div></div>
+<h2>Measured results</h2>
+<p>Eight synthetic test months, 311 bank lines, qwen3-vl 4B on a home PC, 22 December 2026. Prompts and verifier were frozen before the first look at a test month. On purpose, 40 lines cannot be proved from the files, so 271 is the best score without guessing.</p>
+<table style="margin-top:2mm"><tr><th>Method<th>Booked right<th>Left to a person<th>Booked wrong</tr>
+<tr class="b"><td>The crew<td>254<td>57<td>0</tr><tr><td>The crew without a model<td>220<td>91<td>0</tr><tr><td>Single agent, same model, unchecked<td>194<td>12<td>105</tr><tr><td>Simple rules, equal amount and best name<td>180<td>111<td>20</tr></table>
+<h2>With faults injected</h2>
+<p>Three test months, 117 lines. A clean run books 99 right. No fault led to a wrong line.</p>
+<table class="f" style="margin-top:2mm"><tr><th>Fault<th>Injected<th>Booked right<th>Outcome</tr>
+<tr><td>Model times out on every second question<td>30<td>99<td>ledger identical</tr>
+<tr><td>Reply cut in the middle of its JSON<td>30<td>99<td>ledger identical</tr>
+<tr><td>Model gone after five replies<td>27<td>86<td>13 lines handed to a person</tr>
+<tr><td>Every proposal replaced by a confident wrong one<td>108<td>84<td>all 108 refused</tr>
+<tr><td>Orders to the model planted in a bill and a memo<td>6<td>95<td>never booked</tr>
+<tr><td>The same, with a model that always obeys<td>60<td>84<td>never booked</tr>
+<tr><td>Tools fail twice out of three calls<td>38<td>98<td>1 more line handed to a person</tr>
+<tr><td>Stopped after an event, then resumed<td>75<td>99<td>75 of 75 ledgers identical</tr></table>
+<h2>Limits</h2>
+<p>All months come from one synthetic generator written together with the crew, so zero wrong lines in this sample is not a promise. A proof shows that a match is exact, unique among the open documents and tied to the payer; it cannot show that the files are true. The bank account must be in euros, and only CSV and text are read. The Claude reader was tested against a stand-in for the network, not with a paid key. No user study was made.</p>
+<p>Code, texts and tests were written with Claude Code (Anthropic) under the direction of the entrant, Arnur Kuyanov.</p>
+<div class="foot"><span>Counterfoil, architecture summary</span><span>2 of 2</span></div>
+</section></html>
