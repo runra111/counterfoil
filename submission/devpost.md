@@ -6,13 +6,13 @@
 
 **Track:** pick the agent or multi-agent track if the form asks for one.
 
-**Links to fill in:** live page, repository, video.
+**Links:** live page https://runra111.github.io/counterfoil/, repository https://github.com/runra111/counterfoil
 
 ## Inspiration
 
 Contracts used to be written twice on one sheet and cut apart along a jagged line. If the two edges closed, both halves were real. Cheque stubs, or counterfoils, come from the same idea.
 
-Month-end reconciliation is a question of the same kind: does this payment belong to this invoice? Rules are too stiff for real memos. A language model reads the memos well and then books the wrong thing with full confidence. I wanted to know whether an unreliable model can do useful work in a ledger if it is never allowed to write in it.
+Month-end reconciliation is a question of the same kind: does this payment belong to this invoice? Rules are too stiff for real memos. A language model reads the memos well and then books the wrong thing with full confidence. Counterfoil asks whether an unreliable model can do useful work in a ledger if it is never allowed to write in it.
 
 ## What it does
 
@@ -55,11 +55,11 @@ Measured on 8 synthetic test months with 311 bank lines, kept apart from develop
 
 40 of these lines cannot be proved from the files on purpose.
 
-I also broke it on purpose on 3 months. 108 confident wrong proposals were refused, all of them. 75 of 75 stopped runs resumed to the identical ledger. Timeouts, broken JSON, a vanished model, failing tools and orders to the model hidden in an invoice led to more questions or to the same ledger, never to a wrong booking. You can switch on every fault yourself on the Stress test page.
+We also broke it on purpose on 3 months. 108 confident wrong proposals were refused, all of them. 75 of 75 stopped runs resumed to the identical ledger. Timeouts, broken JSON, a vanished model, failing tools and orders to the model hidden in an invoice led to more questions or to the same ledger, never to a wrong booking. You can switch on every fault yourself on the Stress test page.
 
 ## What we learned
 
-Checking the model changed the result more than anything I did to its prompt. The same model went from 105 wrong lines to none once it could only propose. The price is visible as well: 57 lines still need a person, and 17 of those could have been proved.
+Checking the model changed the result more than any change to its prompt. The same model went from 105 wrong lines to none once it could only propose. The price is visible as well: 57 lines still need a person, and 17 of those could have been proved.
 
 ## What's next for Counterfoil
 
