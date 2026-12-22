@@ -22,7 +22,7 @@ const cache = new Map();
 
 export async function loadRecording(seed) {
   if (!cache.has(seed)) {
-    const r = await fetch(`data/recordings/test-${seed}.${RECORDED_MODEL}.json`);
+    const r = await fetch(`data/recordings/test-${seed}.${RECORDED_MODEL}.json`).catch(() => { throw new Error(`Sample month ${seed} needs a connection for its recorded replies. The month on screen is unchanged. Without a connection you can still run your files or a sample without a model.`); });
     if (!r.ok) throw new Error(`The recording for month ${seed} could not be loaded (${r.status}).`);
     cache.set(seed, await r.json());
   }
@@ -101,6 +101,7 @@ function sourceLine(text) {
 
 /** Starts a run and shows it: recorded and rule-only runs are played, live runs are followed. */
 export async function start({ month, seed, reader }) {
+  if (reader.kind === 'recorded') await loadRecording(seed); // before anything on screen changes
   app.busy?.abort();
   scrub.stop();
   const ctl = new AbortController();
