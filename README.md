@@ -4,7 +4,7 @@
 
 Counterfoil reconciles a month of messy books: it finds out which bank payment belongs to which invoice, bill or credit note. A crew of agents does the searching. A verifier without a language model decides. What cannot be proved becomes a precise question for a person.
 
-**Live page:** https://runra111.github.io/counterfoil/
+**Live page:** https://runra111.github.io/counterfoil/ · **Video:** https://youtu.be/7vlbWpX_INY
 
 Built for the Zyrelyx Global AI Hackathon in December 2026. **All data in this repository is synthetic.**
 

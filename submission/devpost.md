@@ -6,7 +6,7 @@
 
 **Track:** pick the agent or multi-agent track if the form asks for one.
 
-**Links:** live page https://runra111.github.io/counterfoil/, repository https://github.com/runra111/counterfoil
+**Links:** live page https://runra111.github.io/counterfoil/, repository https://github.com/runra111/counterfoil, video https://youtu.be/7vlbWpX_INY
 
 ## Inspiration
 
