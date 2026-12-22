@@ -72,7 +72,7 @@ def main():
         pick("L03")
         say("Every match carries a proof. Each slip is cut along its digits, so the edges only close if the sums are equal.", 7.5)
         pick("L02")
-        say("The payer here is a person, not a customer. The model tied her to an invoice contact, the verifier checked both quotes.", 8)
+        say("This payer is a person, not a customer. The model found the name on an invoice, the verifier checked both quotes.", 8)
         pick("L04")
         say("25 euros short and nobody said why. The crew does not guess. It asks, with answers that can be booked.", 6.5)
         page.click(".answers button >> nth=0")

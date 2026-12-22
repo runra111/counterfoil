@@ -83,8 +83,10 @@ function report(kind, r) {
   if (r.refused) {
     return [h('h2', {}, FAULTS[kind].name), h('p', { class: 'big' }, 'Refused to resume.'), h('p', {}, `${r.what} The seal check answered: ${r.refused}.`)];
   }
-  const moved = r.changed.filter((id) => !ledgerOf(r.log.state)[id]).length;
-  const verdict = r.after.wrong ? `${r.after.wrong} wrong bookings.` : !r.changed.length ? 'Recovered. The ledger is identical.' : `Contained. ${moved} line${moved === 1 ? '' : 's'} went to a person instead, none was booked wrong.`;
+  const [a, b] = [ledgerOf(r.clean.state), ledgerOf(r.log.state)];
+  const moved = r.changed.filter((id) => a[id] && !b[id]).length;
+  const gained = r.changed.filter((id) => !a[id] && b[id]).length;
+  const verdict = r.after.wrong ? `${r.after.wrong} wrong bookings.` : !r.changed.length ? 'Recovered. The ledger is identical.' : `Contained. ${moved} line${moved === 1 ? '' : 's'} went to a person instead, none was booked wrong.${gained ? ` ${gained} more ${gained === 1 ? 'was' : 'were'} booked than before.` : ''}`;
   const bad = r.log.events.filter(isBad).filter((e) => e.type !== 'item.held' && (e.type !== 'proposal.refused' || e.data.proposal.by === 'investigator'));
   const book = r.log.state.run.book;
   const lanes = (events, label) => { const s = strip(events); return h('div', { class: 'run' }, h('h3', {}, label), h('div', { class: 'tape' }, h('div', { class: 'lanes', style: { height: `${s.H}px` } }, s.used.map((l) => h('span', {}, LANE_NAMES[l]))), h('div', { class: 'track' }, s.svg))); };

@@ -72,8 +72,8 @@ export function filesDialog({ app, onRun }) {
     const area = h('textarea', { rows: 5, spellcheck: 'false', wrap: 'off', id: `f-${k}` });
     area.value = app.month.files?.[k] ?? '';
     areas[k] = area;
-    const file = h('input', { type: 'file', accept: '.csv,.txt,.tsv,text/*', 'aria-label': `Choose a file: ${name}`, onchange: async () => { const f = file.files[0]; if (!f) return; if (f.size > 2e6) { say.textContent = `${f.name} is larger than 2 MB.`; return; } area.value = await f.text(); } });
-    return h('div', { class: 'file' }, h('label', { for: `f-${k}` }, name), h('small', {}, hint), area, file);
+    const file = h('input', { type: 'file', class: 'unseen', accept: '.csv,.txt,.tsv,text/*', 'aria-label': `Choose a file: ${name}`, onchange: async () => { const f = file.files[0]; if (!f) return; if (f.size > 2e6) { say.textContent = `${f.name} is larger than 2 MB.`; return; } area.value = await f.text(); } });
+    return h('div', { class: 'file' }, h('label', { for: `f-${k}` }, name), h('small', {}, hint), area, h('label', { class: 'pickfile' }, 'Choose a file', file));
   });
   const policy = h('textarea', { rows: 9, spellcheck: 'false', id: 'f-policy' });
   policy.value = JSON.stringify(app.month.policy ?? { ...POLICY, rates: {} }, null, 1);
@@ -95,7 +95,7 @@ export function logDialog({ app, onOpen, exportCsv }) {
   const ev = app.log.events;
   const say = h('p', { role: 'status' });
   const bad = EventLog.check(ev);
-  const file = h('input', { type: 'file', accept: '.json', 'aria-label': 'Open a saved log', onchange: async () => {
+  const file = h('input', { type: 'file', class: 'unseen', accept: '.json', 'aria-label': 'Open a saved log', onchange: async () => {
     try { const list = JSON.parse(await file.files[0].text()); await onOpen(list); close(); } catch (e) { say.className = 'warn'; say.textContent = `Not opened: ${e.message}`; }
   } });
   const saved = () => { try { return JSON.parse(localStorage.getItem('counterfoil.run')); } catch { return null; } };
@@ -107,5 +107,5 @@ export function logDialog({ app, onOpen, exportCsv }) {
       h('button', { type: 'button', onclick: () => download('counterfoil-log.json', JSON.stringify(ev, null, 1), 'application/json') }, 'Save the log'),
       h('button', { type: 'button', onclick: exportCsv }, 'Save the ledger as CSV'),
       last?.length ? h('button', { type: 'button', onclick: async () => { try { await onOpen(last); close(); } catch (e) { say.className = 'warn'; say.textContent = `Not opened: ${e.message}`; } } }, `Reopen the last saved run (${last.length} events)`) : null),
-    h('label', { class: 'file' }, 'Open a saved log', file));
+    h('label', { class: 'pickfile' }, 'Open a saved log', file));
 }
