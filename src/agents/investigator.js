@@ -37,6 +37,7 @@ export function toProposal(state, line, reply, by = 'investigator') {
     if (rest[0].d.ccy !== state.run.book.base) return { error: '"rest" only works for documents in the bank currency.' };
     const used = sum(book.filter((b) => b.apply !== null).map((b) => convert(b.apply, rateFor(state, b.d.ccy, line.date) ?? '1') * (b.d.kind === 'credit' ? -1 : 1)));
     rest[0].apply = target - used;
+if (rest[0].apply <= 0 && book.length > 1) book.splice(book.indexOf(rest[0]), 1); // nothing was left for it, so it is not paid by this line
     if (rest[0].apply > rest[0].d.open) rest[0].apply = rest[0].d.open;
   }
   const quotes = reply.bank_quote && reply.book_quote
@@ -46,14 +47,22 @@ export function toProposal(state, line, reply, by = 'investigator') {
   return { proposal: { line: line.id, by, book: book.map(({ doc, apply }) => ({ doc, apply })), adjust, ...(quotes.length ? { quotes } : {}) } };
 }
 
-const advice = (v, state) => {
+/** The verifier's finding in words the model can act on. */
+const advice = (v, state, line, p) => {
   if (v.reason === 'gap') {
     const g = v.more.gap;
-    return g < 0 ? `The documents are ${money(-g)} more than the line. Is there a fee, a discount or a part payment?` : `The line is ${money(g)} more than the documents. Another document may be missing.`;
+    const alone = p.book.filter((b) => b.apply === Math.abs(line.amount) && p.book.length > 1).map((b) => b.doc);
+    if (alone.length) return `Together the documents are too much. ${alone.join(' alone or ')} alone gives the line. Name one, with quotes that show why it is this one, or ask.`;
+    return g < 0 ? `The documents are ${money(-g)} more than the line. If the memo says half, deposit or part, propose the same document with pay "rest". If the memo states a fee, put it in less. If the text says neither, ask.` : `The line is ${money(g)} more than the documents. If the memo names another document, add it with pay "rest".`;
   }
   if (v.reason === 'ambiguous') return `${v.detail} Rivals: ${v.more.rivals.map((r) => r.join(' + ')).join('; ')}. Quote words that stand only on your document, or ask.`;
   if (v.reason === 'over') return `${v.detail} Open: ${money(v.more.open)}. You used ${money(v.more.apply)}.`;
   if (v.reason === 'unused') return `${v.detail} Those are ${v.more.docs.map((id) => state.docs[id].id).join(', ')}.`;
+  if (v.reason === 'who') {
+    const d = state.docs[p.book[0].doc];
+    return `${v.detail} ${d.id} has party "${d.partyName}"${d.contact ? ` and contact "${d.contact}"` : ''}. If payer "${line.payer}" shares a name with one of these, copy that one into book_quote. If not, ask.`;
+  }
+  if (v.reason === 'short') return `${v.detail} It is short by ${money(v.more.short)}.`;
   return v.detail;
 };
 
@@ -65,6 +74,7 @@ export async function investigate(env, fork, lineId) {
   fork.append('case.opened', 'planner', { line: lineId, hint: hint ?? null, shown: docs.map((d) => d.id) });
   const sums = useTool(env, fork, line, 'sums', { docs: docs.map((d) => d.id) });
   const messages = [{ role: 'user', content: caseMessage(line, docs, sums.text, hint, s.parties[hint?.party]?.name) }];
+  const shown = new Set(docs.map((d) => d.id));
   const tried = new Set();
   let outcome = 'unproven';
   for (let step = 1; step <= MAX_STEPS; step += 1) {
@@ -76,9 +86,10 @@ export async function investigate(env, fork, lineId) {
     fork.append('model.replied', 'investigator', { line: lineId, step, key: got.key, reply }, got.meta);
     if (reply.action === 'ask') { outcome = 'asked'; break; }
     let answer;
-    if (reply.action === 'propose') {
+    // A reply that already names documents is worth checking, whatever it calls itself.
+    if (reply.action === 'propose' || (reply.docs.length && !tried.size)) {
       const { proposal, error } = toProposal(s, line, reply);
-      if (error) answer = error;
+      if (error) { answer = error; tried.add(error); }
       else {
         const same = JSON.stringify(proposal);
         fork.append('proposal.made', 'investigator', { proposal });
@@ -87,11 +98,13 @@ export async function investigate(env, fork, lineId) {
         fork.append('proposal.refused', 'verifier', { proposal, verdict: slim(v) });
         if (tried.has(same)) { outcome = 'unproven'; break; }
         tried.add(same);
-        answer = `The verifier refused this. ${advice(v, s)}`;
+        answer = `The verifier refused this. ${advice(v, s, line, proposal)}`;
       }
     } else {
       const out = useTool(env, fork, line, reply.action, { query: reply.query });
-      answer = `${reply.action}: ${out.text}`;
+      const news = out.docs.filter((id) => !shown.has(id));
+      out.docs.forEach((id) => shown.add(id));
+      answer = reply.action === 'search' && out.docs.length && !news.length ? `search: only ${out.docs.join(', ')}, already in the list above. Propose, with pay "rest" if it is a part payment, or ask.` : `${reply.action}: ${out.text}`;
     }
     messages.push({ role: 'assistant', content: JSON.stringify(reply) }, { role: 'user', content: `${answer}\nSteps left: ${MAX_STEPS - step}. If nothing can be proved, use "ask".` });
   }

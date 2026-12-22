@@ -22,6 +22,7 @@ export function shapeError(schema, v, path = 'reply') {
   }
   if (schema.type === 'array') {
     if (!Array.isArray(v)) return `${path} is not a list`;
+    if (v.length > (schema.maxItems ?? Infinity)) return `${path} has more than ${schema.maxItems} entries`;
     for (let i = 0; i < v.length; i += 1) { const bad = shapeError(schema.items, v[i], `${path}[${i}]`); if (bad) return bad; }
     return null;
   }

@@ -44,6 +44,9 @@ export class OllamaProvider {
   }
 }
 
+/** Structured outputs do not take list limits. The gateway still checks them on every reply. */
+const withoutLimits = (schema) => JSON.parse(JSON.stringify(schema, (k, v) => (k === 'maxItems' ? undefined : v)));
+
 /** Claude through the official SDK. The key lives in this object and is gone when the page closes. */
 export class ClaudeProvider {
   constructor({ key, model = 'claude-opus-5-6', load }) {
@@ -70,7 +73,7 @@ export class ClaudeProvider {
         fallbacks: 'default',
         system: req.system,
         messages: req.messages,
-        output_config: { effort: 'low', format: { type: 'json_schema', schema: req.schema } },
+        output_config: { effort: 'low', format: { type: 'json_schema', schema: withoutLimits(req.schema) } },
       }, { signal });
       if (r.stop_reason === 'refusal') throw new ModelError('refused', 'the model declined to answer');
       if (r.stop_reason !== 'end_turn') throw new ModelError('malformed', `the reply stopped early: ${r.stop_reason}`);

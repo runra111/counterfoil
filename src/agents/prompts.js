@@ -45,7 +45,7 @@ export const STEP_SCHEMA = {
     reading: { type: 'string' },
     action: { type: 'string', enum: ['propose', 'search', 'sums', 'ask'] },
     docs: {
-      type: 'array',
+      type: 'array', maxItems: 4,
       items: {
         type: 'object', additionalProperties: false, required: ['doc', 'pay'],
         properties: { doc: { type: 'string' }, pay: { type: 'string' } },
@@ -74,7 +74,13 @@ bank_quote: words copied exactly from payer or memo that point to these document
 book_quote: the matching words copied exactly from "party", "contact" or "for" of one chosen document.
 
 Choose quotes that share a word: a contact's surname, a month, a job name. When two documents have the same amount, the quotes must show why it is this one.
-Use "" and [] for fields you do not need. Never invent a document. If the text really fits two documents equally, use "ask".
+Use "" and [] for fields you do not need. List each document once. Never invent a document. If the text really fits two documents equally, use "ask".
+
+Examples of good proposals:
+payer "DELACROIX M", and D31 has contact "Margot Delacroix": the person pays for the company. docs [{"doc":"D31","pay":"all"}], bank_quote "DELACROIX", book_quote "Margot Delacroix".
+memo "April rent of the hall", D14 is for "Hall rent April", D15 is for "Hall rent May", same amount: docs [{"doc":"D14","pay":"all"}], bank_quote "April rent", book_quote "Hall rent April".
+memo "150 for 2207, remaining to 2210": docs [{"doc":"<id of 2207>","pay":"150.00"},{"doc":"<id of 2210>","pay":"rest"}].
+memo "one half of the garden wall", and D22 "Garden wall" is open for twice the amount: docs [{"doc":"D22","pay":"rest"}], bank_quote "garden wall", book_quote "Garden wall".
 ${DATA_RULE}`;
 
 const docRow = (d) => JSON.stringify({
