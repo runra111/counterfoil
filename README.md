@@ -39,6 +39,8 @@ Any static host works too, also under a sub-path. The page opens with sample mon
 
 ## How it works
 
+A two-page summary: [docs/architecture.pdf](docs/architecture.pdf).
+
 ```
  bank.csv  invoices.csv  bills.txt  orders.csv
         \      |      |      /
