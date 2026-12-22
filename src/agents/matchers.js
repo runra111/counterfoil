@@ -21,7 +21,8 @@ const FEE_WORDS = /\b(FEE|CHARGES?|CHGS?|LESS|MINUS|DEDUCT\w*|NET OF|COST)\b/;
 export function reductions(state, line, docs) {
   const policy = state.run.book.policy;
   const out = [];
-  if (line.amount > 0 && policy.wireFee) out.push({ type: 'wire', amount: policy.wireFee });
+  const wire = docs.some((d) => d.ccy !== state.run.book.base) || FEE_WORDS.test(fold(line.text));
+  if (line.amount > 0 && policy.wireFee && wire) out.push({ type: 'wire', amount: policy.wireFee });
   if (FEE_WORDS.test(fold(line.text))) for (const a of amountsIn(line.text)) out.push({ type: 'stated', amount: a });
   const discount = docs.reduce((t, d) => t + (d.open === d.amount ? termsDiscount(d, line.date) : 0), 0);
   if (discount) out.push({ type: 'discount', amount: discount });

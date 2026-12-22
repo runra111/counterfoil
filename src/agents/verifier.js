@@ -123,7 +123,7 @@ export function rivals(state, line, pool, { payout = false, limit = 4 } = {}) {
 
 const percent = (text, amount) => new RegExp(`\\b${amount / 100} ?%`).test(text);
 
-const wireAllowed = (state, line, docs) => docs.some((d) => d.ccy !== state.run.book.base) || /\b(FEE|CHARGES?|CHGS?|SHA|WIRE COST)\b/.test(fold(line.text));
+const wireAllowed = (state, line, docs) => docs.some((d) => d.ccy !== state.run.book.base) || /\b(FEE|CHARGES?|CHGS?|SHA|COST|LESS|MINUS|DEDUCT\w*|NET OF)\b/.test(fold(line.text));
 
 /** @returns {{ok:boolean, checks:Array, reason?:string, detail?:string, more?:object, sums:object}} */
 export function verify(state, p) {
