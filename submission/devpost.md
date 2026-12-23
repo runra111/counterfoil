@@ -6,7 +6,7 @@
 
 **Track:** pick the agent or multi-agent track if the form asks for one.
 
-**Links:** live page https://runra111.github.io/counterfoil/, repository https://github.com/runra111/counterfoil, video https://youtu.be/7vlbWpX_INY
+**Links:** live page https://runra111.github.io/counterfoil/, repository https://github.com/runra111/counterfoil, video https://youtu.be/qK0qsEi3878
 
 ## Inspiration
 
@@ -77,6 +77,7 @@ JavaScript, ES modules, SVG, Node.js, Ollama, Qwen3-VL, Anthropic SDK, Playwrigh
 - The default mode of the live page uses recorded replies of a real model run and is labelled as recorded. The mode without a model is labelled too.
 - Open-source and pre-trained parts: qwen3-vl 4B (Apache-2.0), Ollama (MIT), Anthropic SDK (Apache-2.0), Sofia Sans (OFL). Listed with sources in `docs/SOURCES.md`.
 - The code and texts were written with Claude Code (Anthropic) under the direction of the entrant.
+- Narration: the voice in the video was generated with ElevenLabs (elevenlabs.io).
 - The Claude reader was tested against a stand-in for the network, not with a paid key.
 - Everything was built in December 2026, inside the event period.
 
